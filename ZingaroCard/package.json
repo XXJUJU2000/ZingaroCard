@@ -1,0 +1,15 @@
+{
+  "name": "zingarocard-job-cards",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test tests/app.test.mjs",
+    "dev": "npm run build && node scripts/server.mjs --demo",
+    "start": "node --env-file-if-exists=.env scripts/server.mjs"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}
