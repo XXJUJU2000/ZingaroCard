@@ -1,0 +1,32 @@
+# December 2026 update
+
+The default job sheet follows the supplied January 2026 Zingaro template. New sheets contain client and project names, region, store and contact details, vehicle registration, start/end kilometres, unitary quantities and descriptions, all ten checkpoint answers with comments, an attached execution picture, and team/manager signatures. Print / Save PDF uses an A4 layout with the supplied logo and company details. Long descriptions and comments can flow onto additional pages.
+
+The team signature is saved with the draft. The manager's sign-off locks the sheet including both signatures. New revisions clear signatures and picture selection, retaining previous signed records. The checklist records whether images were posted to WhatsApp. The app does not send WhatsApp messages.
+
+Untouched original starter templates switch to this default automatically. Customised templates remain available. Choose Card template → Use Zingaro job sheet to apply the new default to future cards. Existing cards retain their original template and stored data. No database schema migration is required.
+
+## Password recovery configuration
+
+In the existing Supabase project, open Authentication → URL Configuration.
+
+- Set Site URL to https://zingarocard.onrender.com.
+- Add https://zingarocard.onrender.com/?recovery=1 to Redirect URLs.
+- Retain the default recovery email template, using its ConfirmationURL link. If you customised it to return a token hash or a different route, restore that default for this flow.
+
+After deployment, select Forgot password on ZingaroCard and enter the existing account email. Follow the email link, set a new password and sign in. The application keeps the existing user ID and records. The reset request shows a neutral response whether an account exists or not. Password requirements configured in Supabase remain authoritative. Supabase email delivery configuration and rate limits still apply.
+
+This update does not change your password automatically. The original invalid-credentials error could not be verified without a successful authentication attempt. Recovery enables the account owner to set a new password privately.
+
+## Deploying the updated source
+
+Replace the existing ZingaroCard folder in the repository with this updated folder. Keep any deployment-specific configuration you added. The original build and start commands are unchanged. In Render, Root Directory remains ZingaroCard, Build Command remains npm run build, and Start Command remains npm start. Keep the existing Supabase environment variables.
+
+Reference documentation
+
+https://supabase.com/docs/guides/auth/passwords
+https://supabase.com/docs/reference/javascript/auth-resetpasswordforemail
+
+## Verification
+
+All 13 automated backend checks pass. DOM checks exercised default selection, form editing, save/reopen, checklist and team-signature persistence, reset email requests, recovery token parsing, password confirmation, password updates and expired-link handling using simulated Supabase responses. A sample A4 print was rendered and visually inspected. A full Chromium browser test was unavailable in this execution environment. Real Supabase password recovery and Render deployment still require live verification.

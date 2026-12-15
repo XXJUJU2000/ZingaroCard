@@ -1,0 +1,7 @@
+node_modules/
+dist/
+worker/assets.js
+.env*
+.wrangler/
+
+!.env.example

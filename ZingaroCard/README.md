@@ -20,3 +20,7 @@ Run npm test to build and run the nine automated checks. The Supabase tests use 
 Push this standalone folder to a private GitHub repo with package.json at the root. On https://dashboard.render.com choose New → Web Service and connect the repo. Select Node, build command npm run build, start command npm start. Set NODE_VERSION to 24.24.0. Add SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY as above. Set APP_ORIGIN to the exact public HTTPS origin such as https://your-service.onrender.com. If Render assigns the hostname after creation, update APP_ORIGIN and redeploy once assigned. Use the actual custom domain instead if you switch. Render provides PORT. Use / as the health check path. A wrong origin may cause rejected writes or a failed port check.
 
 The login page and setup SQL are reachable publicly. Access to records depends on Supabase Auth and row-level policies. For an additional private gate use a hosting access control service. Before entering customer information, test saving a sample card, attaching a file, signing, reloading and isolation with a second account. Configure database and attachment backups separately. No self-hosted production deployment or migration is included.
+
+## Job sheet and password recovery update
+
+See [docs/UPDATE.md](docs/UPDATE.md) for the PDF template fields, print layout, and the Supabase redirect setting needed for Forgot password. No database migration is required.

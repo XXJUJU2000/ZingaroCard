@@ -3,7 +3,7 @@ export async function supabaseAPI(req){const u=new URL(req.url),p=u.pathname,aut
 let identity=await fetch(supabaseConfig.url+'/auth/v1/user',{headers});if(!identity.ok)return err('Your Supabase session expired. Sign in again.',401);let user=await identity.json(),owner=user.id;
 const rest=(table,query='',opts={})=>call('/rest/v1/fn_'+table+'?'+query,opts),post=(data)=>({method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(data)}),ownerQ='owner=eq.'+owner;
 function convert(r){return {...r.data,id:r.id,revision:r.revision,signedAt:r.signed_at,createdAt:r.created_at,updatedAt:r.updated_at};}
-async function template(){let rows=await rest('templates',ownerQ);return rows[0]?.data||defaultTemplate;}
+async function template(){let rows=await rest('templates',ownerQ);return effectiveTemplate(rows[0]?.data);}
 if(p==='/api/bootstrap'&&req.method==='GET'){let [t,c]=await Promise.all([template(),rest('cards',ownerQ+'&order=updated_at.desc&limit=2000')]);return json({user:user.email,template:t,cards:c.map(convert),backend:'supabase'});}
 if(p==='/api/template'&&req.method==='PUT'){let t=validateTemplate(await readJSON(req));await rest('templates','on_conflict=owner',{...post({owner,data:t}),headers:{Prefer:'resolution=merge-duplicates,return=representation'}});return json(t);}
 if(p==='/api/cards'&&req.method==='POST'){let data=validateCard(await readJSON(req),await template()),id=uuid();data.number='JC-'+now().slice(0,4)+'-'+id.slice(0,8).toUpperCase();let r=await rest('cards','',post({id,owner,data}));return json(convert(r[0]),201);}
