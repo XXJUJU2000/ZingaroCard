@@ -30,3 +30,11 @@ https://supabase.com/docs/reference/javascript/auth-resetpasswordforemail
 ## Verification
 
 All 13 automated backend checks pass. DOM checks exercised default selection, form editing, save/reopen, checklist and team-signature persistence, reset email requests, recovery token parsing, password confirmation, password updates and expired-link handling using simulated Supabase responses. A sample A4 print was rendered and visually inspected. A full Chromium browser test was unavailable in this execution environment. Real Supabase password recovery and Render deployment still require live verification.
+
+## Team comments and job media — 16 December 2026
+
+Team comments / work completed now appears directly below the unitary descriptions in the editor and printed job sheet. Existing saved comments use the new position automatically. The optional selected execution picture remains on the PDF; the attachment gallery is excluded from printing.
+
+Open **Job media** in the navigation. Search by job reference, store, customer, address, project or team and optionally set the inclusive **Job date From / To** range. Select **View files** on a result to preview and download its attachments. Results are paginated across the full account archive. Each download gets a filename containing the job reference, store name and unique attachment ID. New uploads use that naming format in their saved metadata too. Existing uploads and signed snapshots remain intact.
+
+Upload the six photos and video in the job sheet's **Photos, videos & documents** section before signing. Supported formats and the existing 50 MB per-file limit are unchanged. Downloads remain available after signing. No database migration or new environment settings are required.
