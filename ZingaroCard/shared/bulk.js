@@ -38,10 +38,15 @@ export function bulkCSVRows(input,template) {
  const headers=table.shift().map(h=>{const key=lookup.get(normal(h));if(!key)throw Error('Unknown column: '+h+'. Use the downloaded template headings.');return key;});
  if(new Set(headers).size!==headers.length)throw Error('There are duplicate column headings. Each column must appear once.');
  for(const required of ['customer','date'])if(!headers.includes(required))throw Error('Missing column: '+columns.find(c=>c.key===required).label);
+ return validateBulkValues(table.map((values,index)=>({row:values.csvRow||index+2,errors:values.length!==headers.length?['Column count does not match the header.']:[],data:Object.fromEntries(headers.map((key,i)=>[key,(values[i]||'').trim()]))})),template);
+}
+export function bulkDirectRows(drafts,template) {
+ if(!Array.isArray(drafts)||!drafts.length||drafts.length>200)throw Error('Enter between 1 and 200 jobs.');
+ return validateBulkValues(drafts.map((draft,index)=>({row:index+2,errors:[],data:Object.fromEntries(bulkColumns(template).map(c=>[c.key,String(draft[c.key]??'').trim()]))})),template).map(r=>({...r,errors:r.errors.map(error=>error.replace(/Identical to row (\d+)/,(_,n)=>'Identical to job '+(Number(n)-1)))}));
+}
+function validateBulkValues(entries,template) {
  const seen=new Map();
- return table.map((values,index)=>{
-  const row=values.csvRow||index+2,errors=[];if(values.length!==headers.length)errors.push('Column count does not match the header.');
-  const data=Object.fromEntries(headers.map((key,i)=>[key,(values[i]||'').trim()]));
+ return entries.map(({row,errors,data})=>{
   const card={customer:data.customer||'',summary:data.summary||'',contact:data.contact||'',site:data.site||'',date:data.date||'',technician:data.technician||'',status:'Draft',priority:data.priority||'Normal',work:data.work||'',problem:data.problem||'',custom:{},items:[]};
   if(!card.customer)errors.push('Client name is required.');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(card.date)||!Number.isFinite(Date.parse(card.date))||(Number.isFinite(Date.parse(card.date))&&new Date(card.date).toISOString().slice(0,10)!==card.date))errors.push('Use a valid job date in YYYY-MM-DD format.');

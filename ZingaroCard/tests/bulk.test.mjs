@@ -56,3 +56,12 @@ test('Supabase import scopes identities and uses insert-ignore so retries cannot
   assert.equal((await call(true)).status,200);assert.equal(posts,0);assert.equal((await (await call(false)).json()).results[0].created,true);assert.equal((await (await call(false)).json()).results[0].created,false);assert.equal(saved.length,1);
  }finally{globalThis.fetch=original;}
 });
+
+test('direct entry validates jobs without changing phone numbers, commas or line breaks',async()=>{
+ const {bulkDirectRows}=await import('../shared/bulk.js');
+ const drafts=[{customer:'H&A, Retail',date:'2026-12-16',custom_store_name:'Store One',custom_contact_number:'+27831234567',description_1:'Display "A"',qty_1:'2',work:'Installed\nChecked'},{customer:'H&A, Retail',date:'2026-12-16',custom_store_name:'Store Two'}];
+ const rows=bulkDirectRows(drafts,defaultTemplate);assert.equal(rows.length,2);assert.deepEqual(rows[0].errors,[]);assert.equal(rows[0].card.custom.contact_number,'+27831234567');assert.equal(rows[0].card.items[0].description,'Display "A"');assert.equal(rows[0].card.work,'Installed\nChecked');
+ const duplicated=bulkDirectRows([drafts[0],drafts[0]],defaultTemplate);assert.match(duplicated[1].errors[0],/Identical to job 1/);
+ assert.match(bulkDirectRows([{customer:'',date:'2026-02-30'}],defaultTemplate)[0].errors.join(' '),/Client name is required/);
+ assert.throws(()=>bulkDirectRows([],defaultTemplate),/between 1 and 200/);
+});

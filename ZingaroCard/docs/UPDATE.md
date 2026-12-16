@@ -46,3 +46,9 @@ Open **Bulk jobs** and download the CSV template. Open it in Excel or Google She
 Upload the CSV and review the preview. Invalid dates, missing required values, unknown headings, invalid quantities and identical rows are flagged before creation. Select **Create draft job cards** to import. Each row receives its own job reference. Open created cards from the results or find them under **Job cards**. Download the import report to keep a list of references. Attach media and collect signatures on the individual cards.
 
 If a request is interrupted, retry on the same page or upload the original unchanged CSV. The import uses account-specific deterministic IDs and insert-ignore requests, so retries preserve existing cards, including signed cards. Changing the spreadsheet creates a new import and can create new cards; it is not an update mechanism for existing jobs. The server validates each chunk before inserting it, and results are recorded as chunks finish. No database migration or environment change is needed.
+
+## Enter bulk jobs directly on the website
+
+**Bulk jobs → Enter jobs here** is now the default. Fill in a job row, choose **Add job row** for another blank job, or **Duplicate row** to reuse details and then change the store/work. Expand **Contact, extra units, comments and other details** for the remaining fields. Select **Review jobs**, fix highlighted errors, and then **Create draft job cards**.
+
+Entries and batch progress are kept in this browser tab's session storage, separately for each signed-in account, so refreshing can restore them. Keep the tab open if the browser reports that it cannot save a draft copy. Once creation starts, the entries lock and retries retain the same batch identity. After completion, **Start a new batch** opens a fresh form. CSV upload remains available under the optional **Upload CSV** tab.
