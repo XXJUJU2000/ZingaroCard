@@ -39,6 +39,14 @@ if(path==='/api/media/jobs'&&req.method==='GET'){
  return json({cards:matches.slice(filter.offset,filter.offset+20),hasMore:matches.length>filter.offset+20});
 }
 if(path==='/api/template'&&req.method==='PUT'){let t=validateTemplate(await readJSON(req));await env.DB.prepare('INSERT INTO templates VALUES(?,?) ON CONFLICT(owner) DO UPDATE SET data=excluded.data').bind(owner,JSON.stringify(t)).run();return json(t);}
+if(path==='/api/cards/bulk'&&req.method==='POST'){
+ const raw=await readJSON(req),t=await env.DB.prepare('SELECT data FROM templates WHERE owner=?').bind(owner).first(),prepared=await prepareBulk(raw,effectiveTemplate(t?JSON.parse(t.data):null),owner);
+ if(prepared.errors.length)return json({error:'Correct the highlighted rows before importing.',errors:prepared.errors},400);
+ if(raw.preview===true)return json({valid:true,rows:prepared.rows.map(r=>({row:r.row,card:r.data}))});
+ const stamp=now(),inserted=await env.DB.batch(prepared.rows.map(r=>env.DB.prepare('INSERT INTO cards(id,owner,data,created_at,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING id').bind(r.id,owner,JSON.stringify(r.data),stamp,stamp)));
+ const results=[];for(let i=0;i<prepared.rows.length;i++){const r=prepared.rows[i],created=inserted[i].results.length>0;if(created)await audit(env,r.id,owner,'Job card created by CSV bulk import').run();results.push({row:r.row,created,card:card(await env.DB.prepare('SELECT * FROM cards WHERE id=? AND owner=?').bind(r.id,owner).first())});}
+ return json({results});
+}
 if(path==='/api/cards'&&req.method==='POST'){let raw=await readJSON(req),t=await env.DB.prepare('SELECT data FROM templates WHERE owner=?').bind(owner).first(),id=uuid(),stamp=now();let data=validateCard(raw,effectiveTemplate(t?JSON.parse(t.data):null));data.number='JC-'+stamp.slice(0,4)+'-'+id.slice(0,8).toUpperCase();await env.DB.batch([env.DB.prepare('INSERT INTO cards(id,owner,data,created_at,updated_at) VALUES(?,?,?,?,?)').bind(id,owner,JSON.stringify(data),stamp,stamp),audit(env,id,owner,'Job card created')]);return json(card(await env.DB.prepare('SELECT * FROM cards WHERE id=? AND owner=?').bind(id,owner).first()),201);}
 const m=path.match(/^\/api\/cards\/([a-f0-9-]+)(?:\/(sign|files|audit))?$/);
 if(m){let id=m[1],action=m[2],row=await env.DB.prepare('SELECT * FROM cards WHERE id=? AND owner=?').bind(id,owner).first();if(!row)return err('Job card not found.',404);

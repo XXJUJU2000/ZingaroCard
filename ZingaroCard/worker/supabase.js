@@ -13,6 +13,16 @@ if(p==='/api/media/jobs'&&req.method==='GET'){
  const rows=await rest('cards',query.toString());return json({cards:rows.slice(0,20).map(convert),hasMore:rows.length>20});
 }
 if(p==='/api/template'&&req.method==='PUT'){let t=validateTemplate(await readJSON(req));await rest('templates','on_conflict=owner',{...post({owner,data:t}),headers:{Prefer:'resolution=merge-duplicates,return=representation'}});return json(t);}
+if(p==='/api/cards/bulk'&&req.method==='POST'){
+ const raw=await readJSON(req),prepared=await prepareBulk(raw,await template(),owner);
+ if(prepared.errors.length)return json({error:'Correct the highlighted rows before importing.',errors:prepared.errors},400);
+ if(raw.preview===true)return json({valid:true,rows:prepared.rows.map(r=>({row:r.row,card:r.data}))});
+ const inserted=await rest('cards','on_conflict=id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=representation'},body:JSON.stringify(prepared.rows.map(({id,owner,data})=>({id,owner,data})))});
+ const created=new Set(inserted.map(r=>r.id)),ids=prepared.rows.map(r=>r.id).join(',');
+ const saved=await rest('cards',ownerQ+'&id=in.('+ids+')');
+ if(saved.length!==prepared.rows.length)throw Error('Import confirmation failed. Retry the same file to safely check its cards.');
+ return json({results:prepared.rows.map(r=>({row:r.row,created:created.has(r.id),card:convert(saved.find(c=>c.id===r.id))}))});
+}
 if(p==='/api/cards'&&req.method==='POST'){let data=validateCard(await readJSON(req),await template()),id=uuid();data.number='JC-'+now().slice(0,4)+'-'+id.slice(0,8).toUpperCase();let r=await rest('cards','',post({id,owner,data}));return json(convert(r[0]),201);}
 let m=p.match(/^\/api\/cards\/([a-f0-9-]+)(?:\/(sign|files))?$/);if(m){let id=m[1],action=m[2],rows=await rest('cards','id=eq.'+id+'&'+ownerQ),c=rows[0];if(!c)return err('Card not found',404);if(req.method==='GET'&&!action){let [files,events]=await Promise.all([rest('attachments','card_id=eq.'+id+'&'+ownerQ+'&order=created_at'),rest('audit','card_id=eq.'+id+'&'+ownerQ+'&order=created_at.desc')]);return json({...convert(c),files,events});}
 if(c.signed_at)return err('Signed version is locked.',409);

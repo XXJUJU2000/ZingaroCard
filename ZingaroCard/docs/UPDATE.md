@@ -38,3 +38,11 @@ Team comments / work completed now appears directly below the unitary descriptio
 Open **Job media** in the navigation. Search by job reference, store, customer, address, project or team and optionally set the inclusive **Job date From / To** range. Select **View files** on a result to preview and download its attachments. Results are paginated across the full account archive. Each download gets a filename containing the job reference, store name and unique attachment ID. New uploads use that naming format in their saved metadata too. Existing uploads and signed snapshots remain intact.
 
 Upload the six photos and video in the job sheet's **Photos, videos & documents** section before signing. Supported formats and the existing 50 MB per-file limit are unchanged. Downloads remain available after signing. No database migration or new environment settings are required.
+
+## Bulk job creation — 16 December 2026
+
+Open **Bulk jobs** and download the CSV template. Open it in Excel or Google Sheets, keep the headings, add one job per row, and save as CSV UTF-8. Format the job date column as Text and use `YYYY-MM-DD`. Client and date are required, together with any required fields in the current card template. The import supports up to 200 job rows, a 2 MB file and three unitary lines per job.
+
+Upload the CSV and review the preview. Invalid dates, missing required values, unknown headings, invalid quantities and identical rows are flagged before creation. Select **Create draft job cards** to import. Each row receives its own job reference. Open created cards from the results or find them under **Job cards**. Download the import report to keep a list of references. Attach media and collect signatures on the individual cards.
+
+If a request is interrupted, retry on the same page or upload the original unchanged CSV. The import uses account-specific deterministic IDs and insert-ignore requests, so retries preserve existing cards, including signed cards. Changing the spreadsheet creates a new import and can create new cards; it is not an update mechanism for existing jobs. The server validates each chunk before inserting it, and results are recorded as chunks finish. No database migration or environment change is needed.
